@@ -45,6 +45,10 @@ import {
   type BackupPayload,
   type BackupSummary,
 } from '../utils/backup';
+import {
+  convertLegacyCatatanKerjaBackup,
+  isLegacyCatatanKerjaBackup,
+} from '../utils/legacyImport';
 import { formatNumberInput, formatRupiah, parseRupiahInput } from '../utils/currency';
 import { formatTransactionTime } from '../utils/datetime';
 
@@ -400,6 +404,16 @@ export function SettingView({
     try {
       const text = await file.text();
       const parsed: unknown = JSON.parse(text);
+
+      if (isLegacyCatatanKerjaBackup(parsed)) {
+        const converted = convertLegacyCatatanKerjaBackup(parsed);
+        setRestoreCandidate({
+          payload: converted.payload,
+          summary: converted.summary,
+        });
+        return;
+      }
+
       const validation = validateBackupPayload(parsed);
       if (validation.valid === false) {
         setDataError(validation.error);
