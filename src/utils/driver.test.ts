@@ -17,7 +17,7 @@ describe('Fitur Khusus Supir 6C', () => {
     ];
     const incomeCat: Category = {
       id: 10,
-      name: 'Pendapatan Ojol/Taksi Online',
+      name: 'Pendapatan GrabCar',
       type: 'income',
       icon: 'car',
       color: '#059669',
@@ -71,7 +71,7 @@ describe('Fitur Khusus Supir 6C', () => {
 
   it('menghitung KM pengingat service dari sesi kerja dan reset saat sudah diservis', () => {
     const sessions: WorkSession[] = [
-      { id: 1, date: '2026-12-16', startTime: '08:00', endTime: '17:00', sessionType: 'ojol', kmStart: 1000, kmEnd: 1150, note: '', createdAt: 1 },
+      { id: 1, date: '2026-12-16', startTime: '08:00', endTime: '17:00', sessionType: 'grabcar', kmStart: 1000, kmEnd: 1150, note: '', createdAt: 1 },
     ];
     const totalKm = computeTotalSessionKm(sessions); // 150 km
     expect(totalKm).toBe(150);

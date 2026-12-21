@@ -183,9 +183,9 @@ export function convertLegacyCatatanKerjaBackup(raw: LegacyBackupRoot): {
   const accountIdByName = new Map<string, number>();
   accounts.forEach((a) => accountIdByName.set(a.name, a.id!));
 
-  // 2. Kategori bawaan Supir + kategori tambahan dari riwayat lama
-  const supirProf = getProfessionById('supir');
-  const categories: Category[] = supirProf.defaultCategories.map((c, idx) => ({
+  // 2. Kategori bawaan Driver + kategori tambahan dari riwayat lama
+  const driverProf = getProfessionById('driver');
+  const categories: Category[] = driverProf.defaultCategories.map((c, idx) => ({
     id: idx + 1,
     name: c.name,
     type: c.type,
@@ -271,7 +271,7 @@ export function convertLegacyCatatanKerjaBackup(raw: LegacyBackupRoot): {
         ? 'off'
         : day.jenis?.toLowerCase().includes('private')
           ? 'private_driver'
-          : 'ojol';
+          : 'grabcar';
 
       workSessions.push({
         id: sessionId,
@@ -444,7 +444,7 @@ export function convertLegacyCatatanKerjaBackup(raw: LegacyBackupRoot): {
         {
           id: 'default',
           userName: 'Pengguna',
-          professionId: 'supir',
+          professionId: 'driver',
           onboardingCompleted: true,
           theme: 'system',
           backupReminderDays: 7,
@@ -469,7 +469,7 @@ export function convertLegacyCatatanKerjaBackup(raw: LegacyBackupRoot): {
     summary: {
       exportedAt,
       schemaVersion: BACKUP_SCHEMA_VERSION,
-      userName: 'Import Aplikasi Sebelumnya (Supir)',
+      userName: 'Import Aplikasi Sebelumnya (Driver)',
       accountCount: accounts.length,
       categoryCount: categories.length,
       transactionCount: transactions.length,

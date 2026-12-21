@@ -21,8 +21,8 @@ describe('User Guide sesuai Profesi (Tahap 7)', () => {
     }
   });
 
-  it('menyediakan langkah dasar ditambah fitur Supir untuk profesi Supir', () => {
-    const steps = getGuideStepsForProfession('supir');
+  it('menyediakan langkah dasar ditambah fitur Driver untuk profesi Driver', () => {
+    const steps = getGuideStepsForProfession('driver');
     const ids = steps.map((s) => s.id);
     expect(ids).toContain('check-balance');
     expect(ids).toContain('add-income');
@@ -37,16 +37,16 @@ describe('User Guide sesuai Profesi (Tahap 7)', () => {
   it('menyediakan topik panduan Setting sesuai profesi dengan relatedGuideStepId valid', () => {
     const allStepIds = new Set(INTERACTIVE_GUIDE_STEPS.map((s) => s.id));
 
-    const supirTopics = getGuideTopicsForProfession('supir');
-    const supirTopicIds = supirTopics.map((t) => t.id);
-    expect(supirTopicIds).toContain('topic-balance-check');
-    expect(supirTopicIds).toContain('topic-debt');
-    expect(supirTopicIds).toContain('topic-templates');
-    expect(supirTopicIds).toContain('topic-backup');
-    expect(supirTopicIds).toContain('topic-driver-session');
-    expect(supirTopicIds).toContain('topic-driver-cash-trip');
+    const driverTopics = getGuideTopicsForProfession('driver');
+    const driverTopicIds = driverTopics.map((t) => t.id);
+    expect(driverTopicIds).toContain('topic-balance-check');
+    expect(driverTopicIds).toContain('topic-debt');
+    expect(driverTopicIds).toContain('topic-templates');
+    expect(driverTopicIds).toContain('topic-backup');
+    expect(driverTopicIds).toContain('topic-driver-session');
+    expect(driverTopicIds).toContain('topic-driver-cash-trip');
 
-    for (const topic of supirTopics) {
+    for (const topic of driverTopics) {
       if (topic.relatedGuideStepId) {
         expect(allStepIds.has(topic.relatedGuideStepId)).toBe(true);
       }

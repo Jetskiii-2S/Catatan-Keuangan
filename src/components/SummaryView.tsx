@@ -320,7 +320,7 @@ export function SummaryView({
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-base text-amber-900 dark:text-amber-200 flex items-center gap-2">
               <Truck className="w-5 h-5 text-amber-600" />
-              Statistik Supir
+              Statistik Driver
             </h3>
             <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">
               {driverMetrics.sessionCount} sesi · {driverMetrics.totalHours.toFixed(1)} jam · {driverMetrics.totalKm} km

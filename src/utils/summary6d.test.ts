@@ -24,7 +24,7 @@ describe('Summary 6D & Backup v2 Lengkap', () => {
     const range = getPeriodRange('daily', todayStr, todayStr, now);
 
     const categories: Category[] = [
-      { id: 1, name: 'Pendapatan Ojol/Taksi Online', type: 'income', icon: 'car', color: '#059669', isWorkIncome: true, includeInAllocation: true, isDefault: true, isHidden: false },
+      { id: 1, name: 'Pendapatan GrabCar', type: 'income', icon: 'car', color: '#059669', isWorkIncome: true, includeInAllocation: true, isDefault: true, isHidden: false },
       { id: 2, name: 'Penggantian Biaya', type: 'income', icon: 'receipt', color: '#0284c7', isWorkIncome: false, includeInAllocation: false, isDefault: true, isHidden: false },
       { id: 3, name: 'Hutang Baru', type: 'income', icon: 'hand-coins', color: '#d97706', isWorkIncome: false, includeInAllocation: false, systemRole: 'debt_new', isDefault: true, isHidden: false },
       { id: 4, name: 'Bensin', type: 'expense', icon: 'fuel', color: '#dc2626', isDefault: true, isHidden: false },
@@ -52,7 +52,7 @@ describe('Summary 6D & Backup v2 Lengkap', () => {
         date: todayStr,
         startTime: '08:00',
         endTime: '18:00', // 10 jam
-        sessionType: 'ojol',
+        sessionType: 'grabcar',
         kmStart: 1000,
         kmEnd: 1100, // 100 km
         targetAmount: 250_000,
@@ -91,7 +91,7 @@ describe('Summary 6D & Backup v2 Lengkap', () => {
     await testDb.appSettings.put({
       id: 'default',
       userName: 'Sari',
-      professionId: 'supir',
+      professionId: 'driver',
       onboardingCompleted: true,
       theme: 'light',
       backupReminderDays: 7,
@@ -131,7 +131,7 @@ describe('Summary 6D & Backup v2 Lengkap', () => {
       date: '2026-12-16',
       startTime: '08:00',
       endTime: '17:00',
-      sessionType: 'ojol',
+      sessionType: 'grabcar',
       kmStart: 1000,
       kmEnd: 1120,
       targetAmount: 300_000,

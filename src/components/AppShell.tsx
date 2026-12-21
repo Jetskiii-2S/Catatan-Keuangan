@@ -304,7 +304,7 @@ export function AppShell({
               <div className="flex items-center gap-2.5">
                 <Truck className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
                 <p className="text-xs sm:text-sm text-amber-900 dark:text-amber-200 font-semibold">
-                  Mode Supir Aktif
+                  Mode Driver Aktif
                 </p>
               </div>
               <div className="grid grid-cols-3 gap-2">

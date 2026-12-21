@@ -1,7 +1,10 @@
 import { db, type CatatanKeuanganDB } from '../db/database';
 import {
-  migrateCategoryRecordV1ToV2,
+  buildMissingDriverCategoriesV3,
+  migrateCategoryRecordToV3,
+  migrateSettingsToV3,
   migrateTransactionRecordV1ToV2,
+  migrateWorkSessionToV3,
 } from '../db/migration';
 import type {
   Account,
@@ -19,7 +22,7 @@ import type {
 } from '../types/finance';
 import { formatTransactionTime } from './datetime';
 
-export const BACKUP_SCHEMA_VERSION = 2;
+export const BACKUP_SCHEMA_VERSION = 3;
 
 export interface BackupDataTables {
   appSettings: AppSettings[];
@@ -142,10 +145,10 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
 
   const obj = raw as Record<string, unknown>;
   const version = obj.schemaVersion;
-  if (version !== 1 && version !== BACKUP_SCHEMA_VERSION) {
+  if (version !== 1 && version !== 2 && version !== BACKUP_SCHEMA_VERSION) {
     return {
       valid: false,
-      error: `Versi skema backup tidak didukung (${String(version ?? 'tidak ada')}). Hanya mendukung versi 1 atau ${BACKUP_SCHEMA_VERSION}.`,
+      error: `Versi skema backup tidak didukung (${String(version ?? 'tidak ada')}). Hanya mendukung versi 1, 2, atau ${BACKUP_SCHEMA_VERSION}.`,
     };
   }
 
@@ -232,16 +235,35 @@ export async function restoreBackupPayload(
   database: CatatanKeuanganDB = db
 ): Promise<void> {
   const { data } = payload;
+  const needsUpgradeToV3 = payload.schemaVersion < BACKUP_SCHEMA_VERSION;
 
-  // Terapkan aturan migrasi v1 -> v2 jika backup berasal dari skema v1
-  const migratedCategories =
-    payload.schemaVersion === 1
-      ? data.categories.map((c, idx) => migrateCategoryRecordV1ToV2(c, idx + 1))
-      : data.categories;
-  const migratedTransactions =
-    payload.schemaVersion === 1
-      ? data.transactions.map((t) => migrateTransactionRecordV1ToV2(t))
-      : data.transactions;
+  const migratedSettings = needsUpgradeToV3
+    ? data.appSettings.map((s) => migrateSettingsToV3(s))
+    : data.appSettings;
+
+  const activeProf =
+    migratedSettings.find((s) => s.id === 'default')?.professionId ??
+    migratedSettings[0]?.professionId ??
+    'umum';
+
+  const baseCategories = needsUpgradeToV3
+    ? data.categories.map((c, idx) => migrateCategoryRecordToV3(c, idx + 1))
+    : data.categories;
+
+  const extraDriverCats = needsUpgradeToV3
+    ? buildMissingDriverCategoriesV3(baseCategories, activeProf)
+    : [];
+
+  const migratedCategories = [...baseCategories, ...extraDriverCats];
+
+  const migratedTransactions = needsUpgradeToV3
+    ? data.transactions.map((t) => migrateTransactionRecordV1ToV2(t))
+    : data.transactions;
+
+  const migratedSessions =
+    needsUpgradeToV3 && data.workSessions
+      ? data.workSessions.map((s) => migrateWorkSessionToV3(s))
+      : data.workSessions;
 
   await database.transaction(
     'rw',
@@ -275,7 +297,7 @@ export async function restoreBackupPayload(
         database.serviceReminders.clear(),
       ]);
 
-      if (data.appSettings.length > 0) await database.appSettings.bulkPut(data.appSettings);
+      if (migratedSettings.length > 0) await database.appSettings.bulkPut(migratedSettings);
       if (data.accounts.length > 0) await database.accounts.bulkPut(data.accounts);
       if (migratedCategories.length > 0) await database.categories.bulkPut(migratedCategories);
       if (migratedTransactions.length > 0) await database.transactions.bulkPut(migratedTransactions);
@@ -285,7 +307,7 @@ export async function restoreBackupPayload(
       if (data.trips.length > 0) await database.trips.bulkPut(data.trips);
       if (data.debts && data.debts.length > 0) await database.debts.bulkPut(data.debts);
       if (data.quickTemplates && data.quickTemplates.length > 0) await database.quickTemplates.bulkPut(data.quickTemplates);
-      if (data.workSessions && data.workSessions.length > 0) await database.workSessions.bulkPut(data.workSessions);
+      if (migratedSessions && migratedSessions.length > 0) await database.workSessions.bulkPut(migratedSessions);
       if (data.serviceReminders && data.serviceReminders.length > 0) await database.serviceReminders.bulkPut(data.serviceReminders);
     }
   );

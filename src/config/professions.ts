@@ -1,31 +1,43 @@
 import type { ProfessionCategorySeed, ProfessionConfig } from '../types/finance';
 
 export interface MasterCategoryMeta extends ProfessionCategorySeed {
-  professions: ('pekerja' | 'supir' | 'umum')[] | 'all';
+  professions: ('pekerja' | 'driver' | 'umum')[] | 'all';
 }
 
 /**
- * Daftar kategori bawaan 6A beserta profesi, status pendapatan kerja, dan keikutsertaan alokasi.
+ * Daftar kategori bawaan beserta profesi, status pendapatan kerja, dan keikutsertaan alokasi.
  */
 export const MASTER_DEFAULT_CATEGORIES: MasterCategoryMeta[] = [
   // Pemasukan bawaan
   {
-    name: 'Pendapatan Ojol/Taksi Online',
+    name: 'Pendapatan GrabCar',
     type: 'income',
     icon: 'car',
     color: '#059669',
-    professions: ['supir'],
+    professionTag: 'driver',
+    professions: ['driver'],
     isWorkIncome: true,
     includeInAllocation: true,
   },
   {
-    name: 'Jasa Supir Pribadi',
+    name: 'Jasa Private Driver',
     type: 'income',
     icon: 'user-check',
     color: '#10b981',
-    professions: ['supir'],
+    professionTag: 'driver',
+    professions: ['driver'],
     isWorkIncome: true,
     includeInAllocation: true,
+  },
+  {
+    name: 'Denda Penumpang',
+    type: 'income',
+    icon: 'alert-circle',
+    color: '#0ea5e9',
+    professionTag: 'driver',
+    professions: ['driver'],
+    isWorkIncome: false,
+    includeInAllocation: false,
   },
   {
     name: 'Upah/Gaji',
@@ -41,7 +53,7 @@ export const MASTER_DEFAULT_CATEGORIES: MasterCategoryMeta[] = [
     type: 'income',
     icon: 'receipt',
     color: '#0284c7',
-    professions: ['supir', 'pekerja'],
+    professions: ['driver', 'pekerja'],
     isWorkIncome: false,
     includeInAllocation: false,
   },
@@ -101,48 +113,48 @@ export const MASTER_DEFAULT_CATEGORIES: MasterCategoryMeta[] = [
     type: 'expense',
     icon: 'fuel',
     color: '#dc2626',
-    professionTag: 'supir',
-    professions: ['supir'],
+    professionTag: 'driver',
+    professions: ['driver'],
   },
   {
     name: 'Parkir',
     type: 'expense',
     icon: 'parking-circle',
     color: '#7c3aed',
-    professionTag: 'supir',
-    professions: ['supir'],
+    professionTag: 'driver',
+    professions: ['driver'],
   },
   {
     name: 'Tol',
     type: 'expense',
     icon: 'ticket',
     color: '#2563eb',
-    professionTag: 'supir',
-    professions: ['supir'],
+    professionTag: 'driver',
+    professions: ['driver'],
   },
   {
     name: 'Cuci Mobil',
     type: 'expense',
     icon: 'droplets',
     color: '#0891b2',
-    professionTag: 'supir',
-    professions: ['supir'],
+    professionTag: 'driver',
+    professions: ['driver'],
   },
   {
     name: 'Kuota',
     type: 'expense',
     icon: 'wifi',
     color: '#4f46e5',
-    professionTag: 'supir',
-    professions: ['supir'],
+    professionTag: 'driver',
+    professions: ['driver'],
   },
   {
     name: 'Langganan Aplikasi',
     type: 'expense',
     icon: 'smartphone',
     color: '#db2777',
-    professionTag: 'supir',
-    professions: ['supir'],
+    professionTag: 'driver',
+    professions: ['driver'],
   },
   {
     name: 'Bayar Hutang',
@@ -162,7 +174,7 @@ export const MASTER_DEFAULT_CATEGORIES: MasterCategoryMeta[] = [
 ];
 
 function categoriesForProfession(
-  profId: 'pekerja' | 'supir' | 'umum'
+  profId: 'pekerja' | 'driver' | 'umum'
 ): ProfessionCategorySeed[] {
   return MASTER_DEFAULT_CATEGORIES.filter(
     (c) => c.professions === 'all' || c.professions.includes(profId)
@@ -198,14 +210,14 @@ export const PROFESSIONS: ProfessionConfig[] = [
     defaultCategories: categoriesForProfession('pekerja'),
   },
   {
-    id: 'supir',
-    label: 'Supir',
-    shortDesc: 'Supir ojol/taksi online atau supir pribadi dengan catatan sesi kerja & KM.',
+    id: 'driver',
+    label: 'Driver',
+    shortDesc: 'Driver GrabCar atau Private Driver dengan catatan sesi kerja & KM.',
     icon: 'truck',
     features: {
       driverMode: true,
     },
-    defaultCategories: categoriesForProfession('supir'),
+    defaultCategories: categoriesForProfession('driver'),
   },
   {
     id: 'umum',

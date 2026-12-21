@@ -16,7 +16,7 @@ export interface GuideStepConfig {
   tab: NavTab;
   actionType: GuideActionType;
   actionHint?: string;
-  professions: ('pekerja' | 'supir' | 'umum')[] | 'all';
+  professions: ('pekerja' | 'driver' | 'umum')[] | 'all';
 }
 
 export interface GuideTopicConfig {
@@ -25,7 +25,7 @@ export interface GuideTopicConfig {
   summary: string;
   steps: string[];
   relatedGuideStepId?: string;
-  professions: ('pekerja' | 'supir' | 'umum')[] | 'all';
+  professions: ('pekerja' | 'driver' | 'umum')[] | 'all';
 }
 
 /**
@@ -76,13 +76,13 @@ export const INTERACTIVE_GUIDE_STEPS: GuideStepConfig[] = [
   },
   {
     id: 'driver-session',
-    title: 'Catat Sesi Kerja Supir',
+    title: 'Catat Sesi Kerja Driver',
     description:
-      'Ketuk tombol Sesi Kerja untuk mencatat jam kerja, KM awal/akhir, dan target harian Anda.',
+      'Ketuk tombol Sesi Kerja untuk mencatat jam kerja, KM awal/akhir, dan target pendapatan sesi Anda.',
     targetSelector: '[data-guide="driver-tools"]',
     tab: 'input',
     actionType: 'info',
-    professions: ['supir'],
+    professions: ['driver'],
   },
   {
     id: 'driver-cash-trip',
@@ -92,7 +92,7 @@ export const INTERACTIVE_GUIDE_STEPS: GuideStepConfig[] = [
     targetSelector: '[data-guide="driver-tools"]',
     tab: 'input',
     actionType: 'info',
-    professions: ['supir'],
+    professions: ['driver'],
   },
   {
     id: 'driver-income-balance',
@@ -102,7 +102,7 @@ export const INTERACTIVE_GUIDE_STEPS: GuideStepConfig[] = [
     targetSelector: '[data-guide="general-tools"]',
     tab: 'input',
     actionType: 'info',
-    professions: ['supir'],
+    professions: ['driver'],
   },
   {
     id: 'view-summary',
@@ -205,27 +205,27 @@ export const GUIDE_TOPICS: GuideTopicConfig[] = [
   },
   {
     id: 'topic-driver-session',
-    title: 'Sesi Kerja & Pengingat Service (Supir)',
+    title: 'Sesi Kerja & Pengingat Service (Driver)',
     summary: 'Mencatat jam kerja, KM tempuh, dan pengingat ganti oli/service.',
     steps: [
-      'Ketuk Sesi Kerja di kotak Mode Supir untuk mengisi tanggal, jam mulai/selesai (boleh lewat tengah malam), KM, dan target.',
+      'Ketuk Sesi Kerja di kotak Mode Driver untuk mengisi tanggal, jam mulai/selesai (boleh lewat tengah malam), KM, dan target pendapatan sesi.',
       'Anda bisa menautkan transaksi pemasukan/pengeluaran ke sesi kerja tersebut.',
       'Buka Service KM untuk mencatat interval ganti oli/service. Jika sudah servis, tekan Sudah Diservis.',
     ],
     relatedGuideStepId: 'driver-session',
-    professions: ['supir'],
+    professions: ['driver'],
   },
   {
     id: 'topic-driver-cash-trip',
-    title: 'Trip Dibayar Tunai (Supir)',
+    title: 'Trip Dibayar Tunai (Driver)',
     summary: 'Mencatat orderan tunai yang memotong saldo aplikasi.',
     steps: [
-      'Ketuk Trip Tunai di kotak Mode Supir.',
+      'Ketuk Trip Tunai di kotak Mode Driver.',
       'Masukkan total bayar pelanggan (T), bagian driver (B), bonus, dan tip.',
       'Pilih saldo cash, saldo pendapatan, dan saldo potongan. Kekurangan saldo potongan otomatis ditutup dari saldo pendapatan.',
     ],
     relatedGuideStepId: 'driver-cash-trip',
-    professions: ['supir'],
+    professions: ['driver'],
   },
   {
     id: 'topic-backup',
@@ -243,19 +243,21 @@ export const GUIDE_TOPICS: GuideTopicConfig[] = [
 export function getGuideStepsForProfession(
   professionId: string
 ): GuideStepConfig[] {
+  const normalized = professionId === 'supir' ? 'driver' : professionId;
   return INTERACTIVE_GUIDE_STEPS.filter(
     (s) =>
       s.professions === 'all' ||
-      s.professions.includes(professionId as 'pekerja' | 'supir' | 'umum')
+      s.professions.includes(normalized as 'pekerja' | 'driver' | 'umum')
   );
 }
 
 export function getGuideTopicsForProfession(
   professionId: string
 ): GuideTopicConfig[] {
+  const normalized = professionId === 'supir' ? 'driver' : professionId;
   return GUIDE_TOPICS.filter(
     (t) =>
       t.professions === 'all' ||
-      t.professions.includes(professionId as 'pekerja' | 'supir' | 'umum')
+      t.professions.includes(normalized as 'pekerja' | 'driver' | 'umum')
   );
 }

@@ -474,7 +474,7 @@ export function formatSummaryAsText(params: {
   if (driverMetrics) {
     lines.push(
       '',
-      'Statistik Supir:',
+      'Statistik Driver:',
       `- Pendapatan/Jam: ${formatRupiah(driverMetrics.incomePerHour)}`,
       `- Pendapatan/KM: ${formatRupiah(driverMetrics.incomePerKm)}`,
       `- Bensin/KM: ${formatRupiah(driverMetrics.fuelPerKm)}`,

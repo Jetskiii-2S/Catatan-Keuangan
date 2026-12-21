@@ -193,4 +193,106 @@ describe('Migrasi v1 -> v2 & Aturan Kategori 6A', () => {
 
     await testDb.delete();
   });
+
+  it('P1: migrasi v2 -> v3 (Supir->Driver, Ojol->GrabCar, Denda Penumpang) menjaga saldo & alokasi identik tanpa duplikasi', async () => {
+    const now = Date.now();
+    const accounts: Account[] = [
+      { id: 1, name: 'Cash', type: 'cash', initialBalance: 50_000, isHidden: false, sortOrder: 1, createdAt: now },
+    ];
+    const v2Categories: Category[] = [
+      { id: 1, name: 'Pendapatan Ojol/Taksi Online', type: 'income', icon: 'car', color: '#059669', isWorkIncome: true, includeInAllocation: true, isDefault: true, isHidden: false },
+      { id: 2, name: 'Jasa Supir Pribadi', type: 'income', icon: 'user-check', color: '#10b981', isWorkIncome: true, includeInAllocation: true, isDefault: true, isHidden: false },
+      { id: 3, name: 'Bensin', type: 'expense', icon: 'fuel', color: '#dc2626', professionTag: 'supir', isDefault: true, isHidden: false },
+    ];
+    const groups: PriorityGroup[] = DEFAULT_PRIORITY_GROUPS.map((g, idx) => ({
+      ...g,
+      id: idx + 1,
+      createdAt: now,
+    }));
+    const items: TargetItem[] = [
+      { id: 1, groupId: 1, name: 'Kebutuhan', targetAmount: 500_000, sortOrder: 1, createdAt: now },
+    ];
+    const txs: Transaction[] = [
+      { id: 1, type: 'income', amount: 150_000, accountId: 1, categoryId: 1, isWorkIncome: true, includeInAllocation: true, note: 'Ritase', timestamp: now - 2000, createdAt: now - 2000, updatedAt: now - 2000 },
+      { id: 2, type: 'expense', amount: 30_000, accountId: 1, categoryId: 3, note: 'Pertalite', timestamp: now - 1000, createdAt: now - 1000, updatedAt: now - 1000 },
+    ];
+
+    const entriesBefore = recalculateAllAllocations(txs, groups, items).map(
+      (e, i) => ({ ...e, id: i + 1 })
+    );
+    const balancesBefore = calculateAllAccountBalances(accounts, txs);
+    const summaryBefore = computeTargetSummary(groups, items, entriesBefore, txs);
+
+    const v2BackupRaw = {
+      appName: 'CatatanKeuangan',
+      schemaVersion: 2,
+      exportedAt: now,
+      data: {
+        appSettings: [
+          {
+            id: 'default',
+            userName: 'Budi',
+            professionId: 'supir',
+            onboardingCompleted: true,
+            theme: 'light',
+            backupReminderDays: 7,
+          },
+        ],
+        accounts,
+        categories: v2Categories,
+        transactions: txs,
+        priorityGroups: groups,
+        targetItems: items,
+        allocationEntries: entriesBefore,
+        trips: [],
+        debts: [],
+        quickTemplates: [],
+        workSessions: [
+          { id: 1, date: '2026-12-16', startTime: '08:00', endTime: '17:00', sessionType: 'ojol', note: '', createdAt: now },
+        ],
+        serviceReminders: [],
+      },
+    };
+
+    const validation = validateBackupPayload(v2BackupRaw);
+    expect(validation.valid).toBe(true);
+    if (!validation.valid) return;
+
+    const testDb = new CatatanKeuanganDB();
+    await restoreBackupPayload(validation.payload, testDb);
+
+    const settingsAfter = await testDb.appSettings.get('default');
+    const catsAfter = await testDb.categories.toArray();
+    const sessionsAfter = await testDb.workSessions.toArray();
+    const accountsAfter = await testDb.accounts.toArray();
+    const txsAfter = await testDb.transactions.toArray();
+    const groupsAfter = await testDb.priorityGroups.toArray();
+    const itemsAfter = await testDb.targetItems.toArray();
+
+    expect(settingsAfter?.professionId).toBe('driver');
+    expect(sessionsAfter[0]?.sessionType).toBe('grabcar');
+
+    // Kategori lama diganti namanya tanpa duplikasi + Denda Penumpang ditambahkan
+    expect(catsAfter.find((c) => c.id === 1)?.name).toBe('Pendapatan GrabCar');
+    expect(catsAfter.find((c) => c.id === 2)?.name).toBe('Jasa Private Driver');
+    expect(catsAfter.find((c) => c.id === 3)?.professionTag).toBe('driver');
+    const dendaCat = catsAfter.find((c) => c.name === 'Denda Penumpang');
+    expect(dendaCat).toBeDefined();
+    expect(dendaCat?.isWorkIncome).toBe(false);
+    expect(dendaCat?.includeInAllocation).toBe(false);
+    expect(catsAfter).toHaveLength(4);
+
+    // Saldo & alokasi Target identik
+    const balancesAfter = calculateAllAccountBalances(accountsAfter, txsAfter);
+    const entriesAfter = recalculateAllAllocations(txsAfter, groupsAfter, itemsAfter).map(
+      (e, i) => ({ ...e, id: i + 1 })
+    );
+    const summaryAfter = computeTargetSummary(groupsAfter, itemsAfter, entriesAfter, txsAfter);
+
+    expect(balancesAfter.get(1)).toBe(balancesBefore.get(1));
+    expect(summaryAfter.totalAllocated).toBe(summaryBefore.totalAllocated);
+    expect(summaryAfter.groups[0].totalCollected).toBe(summaryBefore.groups[0].totalCollected);
+
+    await testDb.delete();
+  });
 });

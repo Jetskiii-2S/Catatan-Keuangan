@@ -16,8 +16,12 @@ import type {
   WorkSession,
 } from '../types/finance';
 import {
+  buildMissingDriverCategoriesV3,
+  migrateCategoryRecordToV3,
   migrateCategoryRecordV1ToV2,
+  migrateSettingsToV3,
   migrateTransactionRecordV1ToV2,
+  migrateWorkSessionToV3,
 } from './migration';
 
 export class CatatanKeuanganDB extends Dexie {
@@ -83,6 +87,78 @@ export class CatatanKeuanganDB extends Dexie {
             if (updated.id !== undefined) {
               await tx.table<Transaction, number>('transactions').put(updated);
             }
+          }
+        }
+      });
+
+    this.version(3)
+      .stores({
+        appSettings: 'id',
+        accounts: '++id, type, sortOrder, isHidden',
+        categories: '++id, type, professionTag, sortOrder, systemRole, isHidden',
+        transactions:
+          '++id, type, accountId, toAccountId, categoryId, targetItemId, tripId, workSessionId, batchGroupId, timestamp',
+        priorityGroups: '++id, priorityOrder',
+        targetItems: '++id, groupId, sortOrder',
+        allocationEntries: '++id, transactionId, targetItemId',
+        trips: '++id, status, startedAt',
+        debts: '++id, personName, createdAt',
+        quickTemplates: '++id, sortOrder',
+        workSessions: '++id, date, sessionType, createdAt',
+        serviceReminders: '++id, name',
+      })
+      .upgrade(async (tx) => {
+        const settingsRows = await tx
+          .table<AppSettings, string>('appSettings')
+          .toArray();
+        let activeProf = 'umum';
+        for (const s of settingsRows) {
+          const updated = migrateSettingsToV3(s);
+          if (updated.id === 'default') activeProf = updated.professionId;
+          await tx.table<AppSettings, string>('appSettings').put(updated);
+        }
+
+        const categories = await tx
+          .table<Category, number>('categories')
+          .toArray();
+        const migratedCats: Category[] = [];
+        for (let i = 0; i < categories.length; i++) {
+          const updated = migrateCategoryRecordToV3(categories[i], i + 1);
+          migratedCats.push(updated);
+          if (updated.id !== undefined) {
+            await tx.table<Category, number>('categories').put(updated);
+          }
+        }
+
+        const missingDriverCats = buildMissingDriverCategoriesV3(
+          migratedCats,
+          activeProf
+        );
+        if (missingDriverCats.length > 0) {
+          await tx
+            .table<Category, number>('categories')
+            .bulkAdd(missingDriverCats);
+        }
+
+        const transactions = await tx
+          .table<Transaction, number>('transactions')
+          .toArray();
+        for (const row of transactions) {
+          if (row.type === 'income') {
+            const updated = migrateTransactionRecordV1ToV2(row);
+            if (updated.id !== undefined) {
+              await tx.table<Transaction, number>('transactions').put(updated);
+            }
+          }
+        }
+
+        const sessions = await tx
+          .table<WorkSession, number>('workSessions')
+          .toArray();
+        for (const sess of sessions) {
+          const updated = migrateWorkSessionToV3(sess);
+          if (updated.id !== undefined) {
+            await tx.table<WorkSession, number>('workSessions').put(updated);
           }
         }
       });

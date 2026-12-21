@@ -19,7 +19,7 @@ export default defineConfig({
       manifest: {
         name: 'Catatan Keuangan',
         short_name: 'Keuangan',
-        description: 'Aplikasi pencatatan keuangan offline untuk pekerja, supir, dan umum.',
+        description: 'Aplikasi pencatatan keuangan offline untuk pekerja, driver, dan umum.',
         theme_color: '#0f766e',
         background_color: '#f8fafc',
         display: 'standalone',

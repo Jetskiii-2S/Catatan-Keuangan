@@ -230,7 +230,7 @@ export function OnboardingWizard() {
                         </span>
                         {prof.features.driverMode && (
                           <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
-                            Mode Supir
+                            Mode Driver
                           </span>
                         )}
                       </div>

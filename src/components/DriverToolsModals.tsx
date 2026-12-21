@@ -47,7 +47,7 @@ export function WorkSessionModal({ sessions, onClose }: WorkSessionModalProps) {
   const [date, setDate] = useState(() => toLocalDateInputValue(Date.now()));
   const [startTime, setStartTime] = useState('08:00');
   const [endTime, setEndTime] = useState('17:00');
-  const [sessionType, setSessionType] = useState<WorkSessionType>('ojol');
+  const [sessionType, setSessionType] = useState<WorkSessionType>('grabcar');
   const [kmStart, setKmStart] = useState<string>('');
   const [kmEnd, setKmEnd] = useState<string>('');
   const [targetAmount, setTargetAmount] = useState<number>(0);
@@ -104,8 +104,8 @@ export function WorkSessionModal({ sessions, onClose }: WorkSessionModalProps) {
   };
 
   const sessionLabel = (t: WorkSessionType) => {
-    if (t === 'ojol') return 'Ojol / Taksi Online';
-    if (t === 'private_driver') return 'Supir Pribadi';
+    if (t === 'grabcar') return 'GrabCar';
+    if (t === 'private_driver') return 'Private Driver';
     return 'Tidak Bekerja';
   };
 
@@ -115,7 +115,7 @@ export function WorkSessionModal({ sessions, onClose }: WorkSessionModalProps) {
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Clock className="w-5 h-5 text-amber-600" />
-            Sesi Kerja Supir
+            Sesi Kerja Driver
           </h3>
           <button
             type="button"
@@ -133,9 +133,9 @@ export function WorkSessionModal({ sessions, onClose }: WorkSessionModalProps) {
           <div className="grid grid-cols-3 gap-1.5">
             {(
               [
-                ['ojol', 'Ojol / Online'],
-                ['private_driver', 'Supir Pribadi'],
-                ['off', 'Libur'],
+                ['grabcar', 'GrabCar'],
+                ['private_driver', 'Private Driver'],
+                ['off', 'Tidak Bekerja'],
               ] as [WorkSessionType, string][]
             ).map(([t, label]) => (
               <button

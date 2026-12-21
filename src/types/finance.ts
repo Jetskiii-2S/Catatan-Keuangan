@@ -131,7 +131,7 @@ export interface QuickTemplate {
   sortOrder: number;
 }
 
-export type WorkSessionType = 'ojol' | 'private_driver' | 'off';
+export type WorkSessionType = 'grabcar' | 'private_driver' | 'off';
 
 export interface WorkSession {
   id?: number;
